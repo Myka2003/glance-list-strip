@@ -97,3 +97,14 @@
 @media (max-width: 550px) {
   .lifelog-list-covers { overflow-x: auto; }
 }
+
+/* ── 中档列表（全宽列：5 张 150px 海报平排，无压叠）──
+ * strip 容器 >420px 时（全宽列 ~1053px 内容宽）：海报固定 150px（Letterboxd -p150 标准宽），
+ * 间距 12px 平排，总宽约 798px 左对齐；与海报墙同为 150px 档，视觉成一系。
+ * 小列（≤420px）保持叠放紧凑档不变。 */
+@container list-strip (min-width: 421px) {
+  .lifelog-list-covers { display: flex; gap: 12px; --poster-overlap: 0px; }
+  .lifelog-list-covers a { width: 150px; flex: 0 0 150px; }
+  .lifelog-list-covers a:not(:first-child) { margin-inline-start: 0; }
+  .lifelog-list-covers a:nth-child(n+2) { box-shadow: 0 1px 5px rgba(0, 0, 0, 0.18), 0 1px 10px rgba(0, 0, 0, 0.25); }
+}
