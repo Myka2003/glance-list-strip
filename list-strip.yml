@@ -46,9 +46,6 @@
                       {{ $c3 := (index $c3s $i).String "" }}{{ if ne $c3 "" }}<a href="{{ $url }}" target="_blank" rel="noreferrer"><img src="{{ $c3 }}" alt="" loading="lazy"></a>{{ end }}
                       {{ $c4 := (index $c4s $i).String "" }}{{ if ne $c4 "" }}<a href="{{ $url }}" target="_blank" rel="noreferrer"><img src="{{ $c4 }}" alt="" loading="lazy"></a>{{ end }}
                     </div>
-                    <div class="lifelog-list-meta">
-                      <a class="lifelog-list-title size-h4 color-highlight text-truncate" href="{{ $url }}" target="_blank" rel="noreferrer">{{ $title.String "" }}</a>
-                      <div class="lifelog-list-sub size-h6 color-subdue text-truncate">{{ if ne $au "" }}{{ $au }} · {{ end }}{{ $n }} 条</div>
                     </div>
                   </li>
                 {{ end }}
