@@ -1,0 +1,54 @@
+# glance-list-strip · List 总览条（已上线版样式参考，文娱页四卡）
+# 数据源: Grafana /api/ds/query (neon-lifelog)，帧列 lt/c0/c1/c2/c3/c4/ln/la/lu
+# 依赖: 环境变量 GRAFANA_VIEWER_TOKEN (Viewer 权限)；封面由查询提供 c0..c4 五列（前 5 张，array_agg 取序）
+# 版面: 横排封面拼条 + 标题/条数行，展开复用同媒介海报墙
+
+          - type: custom-api
+            title: 最爱列表
+            title-url: https://lifelog-grafana.vercel.app/d/lifelog-home/lifelog-overview
+            url: https://lifelog-grafana.vercel.app/api/ds/query
+            method: POST
+            cache: 15m
+            headers:
+              Authorization: Bearer ${GRAFANA_VIEWER_TOKEN}
+              Content-Type: application/json
+            body-type: json
+            body:
+              queries:
+                - refId: favLists
+                  datasource:
+                    uid: neon-lifelog
+                    type: postgres
+                  rawQuery: true
+                  format: table
+                  rawSql: "SELECT r.doulist_title AS lt, (array_agg(w.cover_url ORDER BY r.rank))[1] AS c0, (array_agg(w.cover_url ORDER BY r.rank))[2] AS c1, (array_agg(w.cover_url ORDER BY r.rank))[3] AS c2, (array_agg(w.cover_url ORDER BY r.rank))[4] AS c3, (array_agg(w.cover_url ORDER BY r.rank))[5] AS c4, count(DISTINCT r.entity_id) AS ln, '' AS la, 'https://movie.douban.com/doulist/' || r.doulist_id || '/' AS lu FROM core.ranking r LEFT JOIN serving.work_cover w ON w.entity_id = r.entity_id GROUP BY r.doulist_id, r.doulist_title ORDER BY min(r.rank);"
+            template: |
+              {{ $titles := .JSON.Array "results.favLists.frames.0.data.values.0" }}
+              {{ $c0s := .JSON.Array "results.favLists.frames.0.data.values.1" }}
+              {{ $c1s := .JSON.Array "results.favLists.frames.0.data.values.2" }}
+              {{ $c2s := .JSON.Array "results.favLists.frames.0.data.values.3" }}
+              {{ $c3s := .JSON.Array "results.favLists.frames.0.data.values.4" }}
+              {{ $c4s := .JSON.Array "results.favLists.frames.0.data.values.5" }}
+              {{ $counts := .JSON.Array "results.favLists.frames.0.data.values.6" }}
+              {{ $authors := .JSON.Array "results.favLists.frames.0.data.values.7" }}
+              {{ $urls := .JSON.Array "results.favLists.frames.0.data.values.8" }}
+              <ul class="lifelog-list-strip">
+                {{ range $i, $title := $titles }}
+                  {{ $n := (index $counts $i).Int "" }}
+                  {{ $au := (index $authors $i).String "" }}
+                  {{ $url := (index $urls $i).String "" }}
+                  <li class="lifelog-list-item">
+                    <div class="lifelog-list-covers">
+                      {{ $c0 := (index $c0s $i).String "" }}{{ if ne $c0 "" }}<a href="{{ $url }}" target="_blank" rel="noreferrer"><img src="{{ $c0 }}" alt="" loading="lazy"></a>{{ end }}
+                      {{ $c1 := (index $c1s $i).String "" }}{{ if ne $c1 "" }}<a href="{{ $url }}" target="_blank" rel="noreferrer"><img src="{{ $c1 }}" alt="" loading="lazy"></a>{{ end }}
+                      {{ $c2 := (index $c2s $i).String "" }}{{ if ne $c2 "" }}<a href="{{ $url }}" target="_blank" rel="noreferrer"><img src="{{ $c2 }}" alt="" loading="lazy"></a>{{ end }}
+                      {{ $c3 := (index $c3s $i).String "" }}{{ if ne $c3 "" }}<a href="{{ $url }}" target="_blank" rel="noreferrer"><img src="{{ $c3 }}" alt="" loading="lazy"></a>{{ end }}
+                      {{ $c4 := (index $c4s $i).String "" }}{{ if ne $c4 "" }}<a href="{{ $url }}" target="_blank" rel="noreferrer"><img src="{{ $c4 }}" alt="" loading="lazy"></a>{{ end }}
+                    </div>
+                    <div class="lifelog-list-meta">
+                      <a class="lifelog-list-title size-h4 color-highlight text-truncate" href="{{ $url }}" target="_blank" rel="noreferrer">{{ $title.String "" }}</a>
+                      <div class="lifelog-list-sub size-h6 color-subdue text-truncate">{{ if ne $au "" }}{{ $au }} · {{ end }}{{ $n }} 条</div>
+                    </div>
+                  </li>
+                {{ end }}
+              </ul>

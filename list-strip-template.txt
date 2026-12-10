@@ -1,0 +1,55 @@
+# glance-list-strip · List 总览条（Glance custom-api）
+# 数据契约: 一个 query 返回拼条所需列（每行一个 list，covers 为前 N 张封面 URL 的拼条）
+#   lt[] 标题  c0..c4[] 前5张封面URL(各自一列, 空串跳过)  ln[] 条数  la[] 作者/来源(可空)  lu[] 跳转URL
+# 无封面时各 c 列为空串 → 模板跳过该格；全空则拼条为空高占位行。展开目标（海报墙）由 lu 指向的页面/锚点决定，组件本身不分页。
+# 注: Glance FuncMap 无 splitList/seq，封面必须拆成 5 列分别读取（见 sql/example-lists.sql）。
+
+          - type: custom-api
+            title: TITLE
+            title-url: DASH_URL
+            url: https://your-grafana.example.com/api/ds/query
+            method: POST
+            cache: 15m
+            headers:
+              Authorization: Bearer ${GRAFANA_VIEWER_TOKEN}
+              Content-Type: application/json
+            body-type: json
+            body:
+              queries:
+                - refId: LISTS
+                  datasource:
+                    uid: YOUR_DATASOURCE_UID
+                    type: postgres
+                  rawQuery: true
+                  format: table
+                  rawSql: "SELECT '' AS lt, '' AS c0, '' AS c1, '' AS c2, '' AS c3, '' AS c4, 0 AS ln, '' AS la, '' AS lu WHERE false; -- 换成你的 lists 查询（列序 lt/c0/c1/c2/c3/c4/ln/la/lu）"
+            template: |
+              {{ $titles := .JSON.Array "results.LISTS.frames.0.data.values.0" }}
+              {{ $c0s := .JSON.Array "results.LISTS.frames.0.data.values.1" }}
+              {{ $c1s := .JSON.Array "results.LISTS.frames.0.data.values.2" }}
+              {{ $c2s := .JSON.Array "results.LISTS.frames.0.data.values.3" }}
+              {{ $c3s := .JSON.Array "results.LISTS.frames.0.data.values.4" }}
+              {{ $c4s := .JSON.Array "results.LISTS.frames.0.data.values.5" }}
+              {{ $counts := .JSON.Array "results.LISTS.frames.0.data.values.6" }}
+              {{ $authors := .JSON.Array "results.LISTS.frames.0.data.values.7" }}
+              {{ $urls := .JSON.Array "results.LISTS.frames.0.data.values.8" }}
+              <ul class="lifelog-list-strip">
+                {{ range $i, $title := $titles }}
+                  {{ $n := (index $counts $i).Int "" }}
+                  {{ $au := (index $authors $i).String "" }}
+                  {{ $url := (index $urls $i).String "" }}
+                  <li class="lifelog-list-item">
+                    <div class="lifelog-list-covers">
+                      {{ $c0 := (index $c0s $i).String "" }}{{ if ne $c0 "" }}<a href="{{ $url }}" target="_blank" rel="noreferrer"><img src="{{ $c0 }}" alt="" loading="lazy"></a>{{ end }}
+                      {{ $c1 := (index $c1s $i).String "" }}{{ if ne $c1 "" }}<a href="{{ $url }}" target="_blank" rel="noreferrer"><img src="{{ $c1 }}" alt="" loading="lazy"></a>{{ end }}
+                      {{ $c2 := (index $c2s $i).String "" }}{{ if ne $c2 "" }}<a href="{{ $url }}" target="_blank" rel="noreferrer"><img src="{{ $c2 }}" alt="" loading="lazy"></a>{{ end }}
+                      {{ $c3 := (index $c3s $i).String "" }}{{ if ne $c3 "" }}<a href="{{ $url }}" target="_blank" rel="noreferrer"><img src="{{ $c3 }}" alt="" loading="lazy"></a>{{ end }}
+                      {{ $c4 := (index $c4s $i).String "" }}{{ if ne $c4 "" }}<a href="{{ $url }}" target="_blank" rel="noreferrer"><img src="{{ $c4 }}" alt="" loading="lazy"></a>{{ end }}
+                    </div>
+                    <div class="lifelog-list-meta">
+                      <a class="lifelog-list-title size-h4 color-highlight text-truncate" href="{{ $url }}" target="_blank" rel="noreferrer">{{ $title.String "" }}</a>
+                      <div class="lifelog-list-sub size-h6 color-subdue text-truncate">{{ if ne $au "" }}{{ $au }} · {{ end }}{{ $n }} 条</div>
+                    </div>
+                  </li>
+                {{ end }}
+              </ul>
