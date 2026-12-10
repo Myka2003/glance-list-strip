@@ -26,8 +26,8 @@ Glance List 总览组件（Letterboxd Featured Lists 式横排拼条）—— �
 
 ```text
 POST {Grafana}/api/ds/query
-→ results.<LISTS>.frames[0].data.values = [titles[], c0[], c1[], c2[], c3[], c4[], c5[], c6[], c7[], c8[], c9[], counts[], authors[], urls[]]
-  c0[]..c9[]: 拼条前 10 张封面 URL，各自一列（空串在模板中跳过该格）；Glance FuncMap 无 splitList/seq，逗号拼串不可用
+→ results.<LISTS>.frames[0].data.values = [titles[], c0[], c1[], c2[], c3[], c4[], counts[], authors[], urls[]]
+  c0[]..c4[]: 拼条前 5 张封面 URL（始终 5 张，不扩到 10），各自一列（空串在模板中跳过该格）；Glance FuncMap 无 splitList/seq，逗号拼串不可用
   counts[]: 条目数；authors[]: 作者/来源（可空）；urls[]: 展开目标（页面/锚点/外链）
 ```
 
@@ -40,7 +40,7 @@ POST {Grafana}/api/ds/query
    换成你的值（`LISTS` 必须与 `refId` 和模板里的 `results.*` 路径一致）。
 2. 需要 Bearer Token 时把 `Authorization` 头换成你的 `${YOUR_TOKEN}`。
 3. 把 `list-strip.css` 内容并入 Glance 的 `theme.custom-css-file`。
-4. 粘进 `glance.yml` 的对应页面 `columns[].widgets`（或 group 子标签内作为总览层）。
+4. 粘进 `glance.yml` 的对应页面 `columns[].widgets`（或 group 子标签内作为总览层），并保留 `frameless: true`（boardless：去掉 widget 边框/底板）。
 
 ## 设计原则（与 lifelog 四层结构对齐）
 
