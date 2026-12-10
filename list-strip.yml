@@ -1,6 +1,6 @@
 # glance-list-strip · List 总览条（已上线版样式参考，文娱页四卡）
 # 数据源: Grafana /api/ds/query (neon-lifelog)，帧列 lt/c0/c1/c2/c3/c4/ln/la/lu
-# 依赖: 环境变量 GRAFANA_VIEWER_TOKEN (Viewer 权限)；封面由查询提供 c0..c4 五列（前 5 张，array_agg 取序）
+# 依赖: 环境变量 GRAFANA_VIEWER_TOKEN (Viewer 权限)；封面由查询提供 c0..c9 十列（前 10 张，array_agg 取序，Top10 显示全）
 # 版面: 横排封面拼条 + 标题/条数行，展开复用同媒介海报墙
 
           - type: custom-api
@@ -21,7 +21,7 @@
                     type: postgres
                   rawQuery: true
                   format: table
-                  rawSql: "SELECT r.doulist_title AS lt, (array_agg(w.cover_url ORDER BY r.rank))[1] AS c0, (array_agg(w.cover_url ORDER BY r.rank))[2] AS c1, (array_agg(w.cover_url ORDER BY r.rank))[3] AS c2, (array_agg(w.cover_url ORDER BY r.rank))[4] AS c3, (array_agg(w.cover_url ORDER BY r.rank))[5] AS c4, count(DISTINCT r.entity_id) AS ln, '' AS la, 'https://movie.douban.com/doulist/' || r.doulist_id || '/' AS lu FROM core.ranking r LEFT JOIN serving.work_cover w ON w.entity_id = r.entity_id GROUP BY r.doulist_id, r.doulist_title ORDER BY min(r.rank);"
+                  rawSql: "SELECT r.doulist_title AS lt, (array_agg(w.cover_url ORDER BY r.rank))[1] AS c0, (array_agg(w.cover_url ORDER BY r.rank))[2] AS c1, (array_agg(w.cover_url ORDER BY r.rank))[3] AS c2, (array_agg(w.cover_url ORDER BY r.rank))[4] AS c3, (array_agg(w.cover_url ORDER BY r.rank))[5] AS c4, (array_agg(w.cover_url ORDER BY r.rank))[6] AS c5, (array_agg(w.cover_url ORDER BY r.rank))[7] AS c6, (array_agg(w.cover_url ORDER BY r.rank))[8] AS c7, (array_agg(w.cover_url ORDER BY r.rank))[9] AS c8, (array_agg(w.cover_url ORDER BY r.rank))[10] AS c9, count(DISTINCT r.entity_id) AS ln, '' AS la, 'https://movie.douban.com/doulist/' || r.doulist_id || '/' AS lu FROM core.ranking r LEFT JOIN serving.work_cover w ON w.entity_id = r.entity_id GROUP BY r.doulist_id, r.doulist_title ORDER BY min(r.rank);"
             template: |
               {{ $titles := .JSON.Array "results.favLists.frames.0.data.values.0" }}
               {{ $c0s := .JSON.Array "results.favLists.frames.0.data.values.1" }}
@@ -29,9 +29,14 @@
               {{ $c2s := .JSON.Array "results.favLists.frames.0.data.values.3" }}
               {{ $c3s := .JSON.Array "results.favLists.frames.0.data.values.4" }}
               {{ $c4s := .JSON.Array "results.favLists.frames.0.data.values.5" }}
-              {{ $counts := .JSON.Array "results.favLists.frames.0.data.values.6" }}
-              {{ $authors := .JSON.Array "results.favLists.frames.0.data.values.7" }}
-              {{ $urls := .JSON.Array "results.favLists.frames.0.data.values.8" }}
+              {{ $c5s := .JSON.Array "results.favLists.frames.0.data.values.6" }}
+              {{ $c6s := .JSON.Array "results.favLists.frames.0.data.values.7" }}
+              {{ $c7s := .JSON.Array "results.favLists.frames.0.data.values.8" }}
+              {{ $c8s := .JSON.Array "results.favLists.frames.0.data.values.9" }}
+              {{ $c9s := .JSON.Array "results.favLists.frames.0.data.values.10" }}
+              {{ $counts := .JSON.Array "results.favLists.frames.0.data.values.11" }}
+              {{ $authors := .JSON.Array "results.favLists.frames.0.data.values.12" }}
+              {{ $urls := .JSON.Array "results.favLists.frames.0.data.values.13" }}
               <ul class="lifelog-list-strip">
                 {{ range $i, $title := $titles }}
                   {{ $n := (index $counts $i).Int "" }}
@@ -44,6 +49,11 @@
                       {{ $c2 := (index $c2s $i).String "" }}{{ if ne $c2 "" }}<a href="{{ $url }}" target="_blank" rel="noreferrer"><img src="{{ $c2 }}" alt="" loading="lazy"></a>{{ end }}
                       {{ $c3 := (index $c3s $i).String "" }}{{ if ne $c3 "" }}<a href="{{ $url }}" target="_blank" rel="noreferrer"><img src="{{ $c3 }}" alt="" loading="lazy"></a>{{ end }}
                       {{ $c4 := (index $c4s $i).String "" }}{{ if ne $c4 "" }}<a href="{{ $url }}" target="_blank" rel="noreferrer"><img src="{{ $c4 }}" alt="" loading="lazy"></a>{{ end }}
+                      {{ $c5 := (index $c5s $i).String "" }}{{ if ne $c5 "" }}<a href="{{ $url }}" target="_blank" rel="noreferrer"><img src="{{ $c5 }}" alt="" loading="lazy"></a>{{ end }}
+                      {{ $c6 := (index $c6s $i).String "" }}{{ if ne $c6 "" }}<a href="{{ $url }}" target="_blank" rel="noreferrer"><img src="{{ $c6 }}" alt="" loading="lazy"></a>{{ end }}
+                      {{ $c7 := (index $c7s $i).String "" }}{{ if ne $c7 "" }}<a href="{{ $url }}" target="_blank" rel="noreferrer"><img src="{{ $c7 }}" alt="" loading="lazy"></a>{{ end }}
+                      {{ $c8 := (index $c8s $i).String "" }}{{ if ne $c8 "" }}<a href="{{ $url }}" target="_blank" rel="noreferrer"><img src="{{ $c8 }}" alt="" loading="lazy"></a>{{ end }}
+                      {{ $c9 := (index $c9s $i).String "" }}{{ if ne $c9 "" }}<a href="{{ $url }}" target="_blank" rel="noreferrer"><img src="{{ $c9 }}" alt="" loading="lazy"></a>{{ end }}
                     </div>
                     <div class="lifelog-list-meta">
                       <a class="lifelog-list-title size-h4 color-highlight text-truncate" href="{{ $url }}" target="_blank" rel="noreferrer">{{ $title.String "" }}</a>

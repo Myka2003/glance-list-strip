@@ -26,8 +26,8 @@ Glance List 总览组件（Letterboxd Featured Lists 式横排拼条）—— �
 
 ```text
 POST {Grafana}/api/ds/query
-→ results.<LISTS>.frames[0].data.values = [titles[], c0[], c1[], c2[], c3[], c4[], counts[], authors[], urls[]]
-  c0[]..c4[]: 拼条前 5 张封面 URL，各自一列（空串在模板中跳过该格）；Glance FuncMap 无 splitList/seq，逗号拼串不可用
+→ results.<LISTS>.frames[0].data.values = [titles[], c0[], c1[], c2[], c3[], c4[], c5[], c6[], c7[], c8[], c9[], counts[], authors[], urls[]]
+  c0[]..c9[]: 拼条前 10 张封面 URL，各自一列（空串在模板中跳过该格）；Glance FuncMap 无 splitList/seq，逗号拼串不可用
   counts[]: 条目数；authors[]: 作者/来源（可空）；urls[]: 展开目标（页面/锚点/外链）
 ```
 
