@@ -134,7 +134,7 @@
 }
 .lifelog-list-covers a.lifelog-list-tail .lifelog-list-tail-bg {
   position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover; filter: blur(6px) brightness(0.55) saturate(1.1);
+  object-fit: cover; filter: brightness(0.92);
   transform: scale(1.08);
 }
 .lifelog-list-covers a.lifelog-list-tail .lifelog-list-tail-n {
@@ -144,8 +144,17 @@
   text-shadow: 0 1px 6px rgba(0,0,0,0.45);
 }
 :root[data-scheme="light"] .lifelog-list-covers a.lifelog-list-tail .lifelog-list-tail-bg {
-  filter: blur(6px) brightness(0.85) saturate(1.05);
+  filter: brightness(0.97);
 }
 :root[data-scheme="light"] .lifelog-list-covers a.lifelog-list-tail .lifelog-list-tail-n {
   color: var(--color-text-highlight); text-shadow: none;
+}
+/* 尾卡渐暗：从右到左的暗色渐变罩在封面之上（不用模糊、不加数字），
+ * 右缘最暗、向左淡出，像一摞卡片没翻完的阴影。浅色下同理用页面底色方向相反。 */
+.lifelog-list-covers a.lifelog-list-tail::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: 1; pointer-events: none;
+  background: linear-gradient(to left, rgba(0,0,0,0.55), rgba(0,0,0,0) 55%);
+}
+:root[data-scheme="light"] .lifelog-list-covers a.lifelog-list-tail::before {
+  background: linear-gradient(to left, rgba(0,0,0,0.28), rgba(0,0,0,0) 55%);
 }

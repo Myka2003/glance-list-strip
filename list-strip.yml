@@ -45,7 +45,7 @@
                       {{ $c2 := (index $c2s $i).String "" }}{{ if ne $c2 "" }}<a href="{{ $url }}" target="_blank" rel="noreferrer"><img src="{{ $c2 }}" alt="" loading="lazy"></a>{{ end }}
                       {{ $c3 := (index $c3s $i).String "" }}{{ if ne $c3 "" }}<a href="{{ $url }}" target="_blank" rel="noreferrer"><img src="{{ $c3 }}" alt="" loading="lazy"></a>{{ end }}
                       {{ $c4 := (index $c4s $i).String "" }}{{ if ne $c4 "" }}<a href="{{ $url }}" target="_blank" rel="noreferrer"><img src="{{ $c4 }}" alt="" loading="lazy"></a>{{ end }}
-                                            {{ if gt $n 5 }}<a class="lifelog-list-tail" href="#pw-wall" data-pw-tab="0" target="_blank" rel="noreferrer">{{ if ne $c4 "" }}<img class="lifelog-list-tail-bg" src="{{ $c4 }}" alt="" loading="lazy">{{ end }}<span class="lifelog-list-tail-n">+{{ sub $n 5 }}</span></a>{{ end }}
+                                            {{ if gt $n 5 }}<a class="lifelog-list-tail" href="#pw-wall" data-pw-tab="0" target="_blank" rel="noreferrer">{{ if ne $c4 "" }}<img class="lifelog-list-tail-bg" src="{{ $c4 }}" alt="" loading="lazy">{{ end }}</a>{{ end }}
                     </div>
                   </li>
                 {{ end }}
